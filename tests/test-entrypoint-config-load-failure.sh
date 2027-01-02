@@ -12,7 +12,7 @@
 #     `export` lines  -> [CONFIG] ERROR + loading-server failed state
 #     (exec node /runner/loading-server.js error-page.html failed), and the
 #     script never reaches the build phase
-#   - auth failures print the refresh-app-config hint and are not retried
+#   - auth failures print the update-my-app-config hint and are not retried
 #   - not-found failures are not retried
 #   - transient failures are retried (7 attempts, waits 5/10/20/40/60/60, 240 s cap) and can then succeed
 #   - empty store (exit 0, empty stdout) is NOT a failure
@@ -140,7 +140,7 @@ expect_failed_state "no valid exports"
 reset; echo 1 > "$SB/call1.exit"; echo "Error: token expired" > "$SB/call1.err"
 run
 expect_failed_state "auth failure"
-echo "$OUT" | grep -q "refresh-app-config" && pass "auth failure: refresh-app-config hint printed" || fail "auth failure: hint missing"
+echo "$OUT" | grep -q "update-my-app-config" && pass "auth failure: update-my-app-config hint printed" || fail "auth failure: hint missing"
 [ "$CALLS" -eq 1 ] && pass "auth failure: not retried" || fail "auth failure: attempts=$CALLS"
 
 # 5. not found: no retry, no hint
@@ -148,7 +148,7 @@ reset; echo 1 > "$SB/call1.exit"; echo "Config service instance 'x' not found" >
 run
 expect_failed_state "not found"
 [ "$CALLS" -eq 1 ] && pass "not found: not retried" || fail "not found: attempts=$CALLS"
-echo "$OUT" | grep -q "refresh-app-config" && fail "not found: hint should not print" || pass "not found: no token hint"
+echo "$OUT" | grep -q "update-my-app-config" && fail "not found: hint should not print" || pass "not found: no token hint"
 
 # 5b. failure after exports on stdout must not leak parameter values
 reset; echo 1 > "$SB/call1.exit"; echo "export SECRET='s3cr3t'" > "$SB/call1.out"; echo "ECONNRESET" > "$SB/call1.err"
